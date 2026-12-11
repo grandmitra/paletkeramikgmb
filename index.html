@@ -132,17 +132,19 @@
                 <div class="min-w-0">
                     <p class="text-[10px] sm:text-xs font-medium text-amber-700 uppercase tracking-wider truncate">Total Subtotal Cost</p>
                     <p class="text-base sm:text-xl font-bold text-slate-900 mt-0.5 sm:mt-1 truncate" id="statTotalCost">Rp 0</p>
+                    <p class="text-[11px] font-medium text-amber-700/80 mt-0.5 truncate" id="statAvgCost">Rata-rata: Rp 0 /dus</p>
                 </div>
                 <div class="p-2 sm:p-3 bg-amber-50 text-amber-600 rounded-xl shrink-0">
                     <i data-lucide="wallet" class="w-5 h-5 sm:w-6 sm:h-6"></i>
                 </div>
             </div>
 
-            <!-- Total Subtotal Reguler (BARU) -->
+            <!-- Total Subtotal Reguler -->
             <div class="col-span-2 sm:col-span-1 bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between gap-2">
                 <div class="min-w-0">
                     <p class="text-[10px] sm:text-xs font-medium text-slate-500 uppercase tracking-wider truncate">Subtotal Reguler</p>
                     <p class="text-base sm:text-xl font-bold text-slate-700 mt-0.5 sm:mt-1 truncate" id="statTotalSellReguler">Rp 0</p>
+                    <p class="text-[11px] font-medium text-slate-500 mt-0.5 truncate" id="statAvgSellReguler">Rata-rata: Rp 0 /dus</p>
                 </div>
                 <div class="p-2 sm:p-3 bg-slate-50 text-slate-600 rounded-xl shrink-0">
                     <i data-lucide="tag" class="w-5 h-5 sm:w-6 sm:h-6"></i>
@@ -154,6 +156,7 @@
                 <div class="min-w-0">
                     <p class="text-[10px] sm:text-xs font-medium text-slate-500 uppercase tracking-wider truncate">Subtotal Jual (Palet)</p>
                     <p class="text-base sm:text-xl font-bold text-emerald-600 mt-0.5 sm:mt-1 truncate" id="statTotalSellPalet">Rp 0</p>
+                    <p class="text-[11px] font-medium text-emerald-700/80 mt-0.5 truncate" id="statAvgSellPalet">Rata-rata: Rp 0 /dus</p>
                 </div>
                 <div class="p-2 sm:p-3 bg-emerald-50 text-emerald-600 rounded-xl shrink-0">
                     <i data-lucide="package-check" class="w-5 h-5 sm:w-6 sm:h-6"></i>
@@ -165,6 +168,7 @@
                 <div class="min-w-0">
                     <p class="text-[10px] sm:text-xs font-medium text-slate-500 uppercase tracking-wider truncate">Subtotal Jual (Ecer)</p>
                     <p class="text-base sm:text-xl font-bold text-blue-600 mt-0.5 sm:mt-1 truncate" id="statTotalSellEcer">Rp 0</p>
+                    <p class="text-[11px] font-medium text-blue-700/80 mt-0.5 truncate" id="statAvgSellEcer">Rata-rata: Rp 0 /dus</p>
                 </div>
                 <div class="p-2 sm:p-3 bg-blue-50 text-blue-600 rounded-xl shrink-0">
                     <i data-lucide="trending-up" class="w-5 h-5 sm:w-6 sm:h-6"></i>
@@ -758,6 +762,7 @@
         function renderSummary() {
             const totalItems = filteredData.length;
             const totalQty = filteredData.reduce((sum, item) => sum + item.qty, 0);
+            const activeQty = filteredData.reduce((sum, item) => sum + (item.status === "SOLD" ? 0 : item.qty), 0);
             const totalCost = filteredData.reduce((sum, item) => sum + item.subtotal_cost, 0);
             
             // Hitung Subtotal Reguler
@@ -769,12 +774,26 @@
             const totalSellPalet = filteredData.reduce((sum, item) => sum + (item.status === "SOLD" ? 0 : item.subtotal_palet), 0);
             const totalSellEcer = filteredData.reduce((sum, item) => sum + (item.status === "SOLD" ? 0 : item.subtotal_ecer), 0);
 
+            // Hitung Harga Rata-rata per Dus (Subtotal / Qty Aktif)
+            const avgCost = activeQty > 0 ? Math.round(totalCost / activeQty) : 0;
+            const avgReguler = activeQty > 0 ? Math.round(totalSellReguler / activeQty) : 0;
+            const avgPalet = activeQty > 0 ? Math.round(totalSellPalet / activeQty) : 0;
+            const avgEcer = activeQty > 0 ? Math.round(totalSellEcer / activeQty) : 0;
+
             document.getElementById('statTotalItems').textContent = formatNumber(totalItems);
             document.getElementById('statTotalQty').textContent = formatNumber(totalQty) + " Dus";
+            
             document.getElementById('statTotalCost').textContent = formatRupiah(totalCost);
+            document.getElementById('statAvgCost').textContent = `Rata-rata: ${formatRupiah(avgCost)} /dus`;
+
             document.getElementById('statTotalSellReguler').textContent = formatRupiah(totalSellReguler);
+            document.getElementById('statAvgSellReguler').textContent = `Rata-rata: ${formatRupiah(avgReguler)} /dus`;
+
             document.getElementById('statTotalSellPalet').textContent = formatRupiah(totalSellPalet);
+            document.getElementById('statAvgSellPalet').textContent = `Rata-rata: ${formatRupiah(avgPalet)} /dus`;
+
             document.getElementById('statTotalSellEcer').textContent = formatRupiah(totalSellEcer);
+            document.getElementById('statAvgSellEcer').textContent = `Rata-rata: ${formatRupiah(avgEcer)} /dus`;
         }
 
         function renderDataView() {
